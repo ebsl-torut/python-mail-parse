@@ -3,12 +3,26 @@ from email.header import decode_header, make_header
 import os
 
 def _decode_header(header_string):
-    """ヘッダーをデコードする"""
+    """ヘッダーをデコードする。手動でのデコード処理を試みる。"""
     if header_string is None:
         return ""
 
-    # make_header を使用して、デコードされたヘッダーパーツを安全に結合する
-    return str(make_header(decode_header(header_string)))
+    decoded_parts = []
+    for part, charset in decode_header(header_string):
+        if isinstance(part, bytes):
+            # 指定されたcharsetでデコードを試みる
+            # iso-2022-jpのようなエンコーディングエイリアスに対応
+            if charset == 'iso-2022-jp-1':
+                charset = 'iso-2022-jp'
+            try:
+                decoded_parts.append(part.decode(charset or 'utf-8', errors='replace'))
+            except (UnicodeDecodeError, LookupError):
+                # 不明なエンコーディングまたはエラーの場合は、'utf-8'でフォールバック
+                decoded_parts.append(part.decode('utf-8', errors='replace'))
+        else:
+            # すでに文字列の場合はそのまま追加
+            decoded_parts.append(str(part))
+    return "".join(decoded_parts)
 
 def parse_eml(file_path):
     """

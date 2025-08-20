@@ -1,0 +1,9 @@
+From: sender-jp@example.com
+To: receiver-jp@example.com
+Subject: =?iso-2022-jp?B?GyRCRnxLfjQ2O0gbKEI=?=
+Date: Wed, 20 Aug 2025 11:00:00 +0900
+Message-ID: <sample-jp-message-id-67890@example.com>
+Content-Type: text/plain; charset="iso-2022-jp"
+Content-Transfer-Encoding: 7bit
+
+$B$3$l$Oiso-2022-jp$G%"%s%F%k$5$l$?%a!<%k$N本文$G$9!#(B

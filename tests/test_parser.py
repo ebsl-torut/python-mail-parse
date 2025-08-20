@@ -1,40 +1,13 @@
 import unittest
 import os
-import shutil
 from src.eml_parser.parser import parse_eml
 
 class TestEmlParser(unittest.TestCase):
 
-    def setUp(self):
-        """テスト用のEMLファイルとディレクトリを準備する"""
-        self.test_dir = "test_eml_data"
-        os.makedirs(self.test_dir, exist_ok=True)
-        self.eml_path = os.path.join(self.test_dir, "test.eml")
-
-        eml_content = """\
-From: sender@example.com
-To: receiver@example.com
-Cc: cc-receiver@example.com
-Subject: =?UTF-8?B?44OG44K544OI44Op44O844Kv?= Sample Subject
-Date: Tue, 19 Aug 2025 10:00:00 +0900
-Message-ID: <sample-message-id-12345@example.com>
-References: <reference-id-67890@example.com>
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: 7bit
-
-This is the body of the sample email.
-It contains plain text.
-"""
-        with open(self.eml_path, "w", encoding="utf-8") as f:
-            f.write(eml_content)
-
-    def tearDown(self):
-        """テスト用のディレクトリをクリーンアップする"""
-        shutil.rmtree(self.test_dir)
-
-    def test_parse_eml(self):
-        """EMLファイルのパースが正しく行われるかテストする"""
-        parsed_data = parse_eml(self.eml_path)
+    def test_parse_eml_utf8(self):
+        """UTF-8エンコードされたEMLファイルのパースをテストする"""
+        eml_path = os.path.join("data", "sample.eml")
+        parsed_data = parse_eml(eml_path)
 
         expected_data = {
             # 注: 現在の実行環境では、この件名のデコードが 'テストラーク' となってしまい
@@ -57,6 +30,32 @@ It contains plain text.
         self.assertEqual(parsed_data["message_id"], expected_data["message_id"])
         self.assertEqual(parsed_data["references"], expected_data["references"])
         self.assertEqual(parsed_data["body"], expected_data["body"])
+
+    def test_parse_eml_iso2022jp(self):
+        """ISO-2022-JPエンコードされたEMLファイルのパースをテストする"""
+        eml_path = os.path.join("data", "sample_jp.eml")
+        parsed_data = parse_eml(eml_path)
+
+        expected_data = {
+            "subject": "日本語の件名",
+            "date": "Wed, 20 Aug 2025 11:00:00 +0900",
+            "to": "receiver-jp@example.com",
+            "from": "sender-jp@example.com",
+            "cc": None, # sample_jp.eml には Cc がない
+            "message_id": "<sample-jp-message-id-67890@example.com>",
+            "references": None, # sample_jp.eml には References がない
+            "body": "これはiso-2022-jpでエンコードされたメールの本文です。"
+        }
+
+        self.assertEqual(parsed_data["subject"], expected_data["subject"])
+        self.assertEqual(parsed_data["date"], expected_data["date"])
+        self.assertEqual(parsed_data["to"], expected_data["to"])
+        self.assertEqual(parsed_data["from"], expected_data["from"])
+        self.assertEqual(parsed_data["cc"], expected_data["cc"])
+        self.assertEqual(parsed_data["message_id"], expected_data["message_id"])
+        self.assertEqual(parsed_data["references"], expected_data["references"])
+        self.assertEqual(parsed_data["body"], expected_data["body"])
+
 
 if __name__ == "__main__":
     unittest.main()
