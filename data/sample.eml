@@ -1,0 +1,12 @@
+From: sender@example.com
+To: receiver@example.com
+Cc: cc-receiver@example.com
+Subject: =?UTF-8?B?44OG44K544OI44Op44O844Kv?= Sample Subject
+Date: Tue, 19 Aug 2025 10:00:00 +0900
+Message-ID: <sample-message-id-12345@example.com>
+References: <reference-id-67890@example.com>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+This is the body of the sample email.
+It contains plain text.
